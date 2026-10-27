@@ -69,13 +69,13 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
       <div className="max-w-frame mx-auto px-4 xl:px-0 flex items-center justify-between h-[90px] gap-4">
 
         {/* ── Logo ── */}
-        <Link href="/" className="flex items-center shrink-0 py-1">
+        <Link href="/" className="flex items-center shrink-0 mr-4">
           <Image
             src="/icons/logo.PNG"
             alt="ComboVibes"
-            width={180}
-            height={60}
-            className="h-20 w-auto object-contain"
+            width={72}
+            height={72}
+            className="h-16 w-16 object-contain"
             priority
           />
         </Link>
