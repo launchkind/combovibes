@@ -4,6 +4,8 @@ import OccasionSection from "@/components/homepage/OccasionSection";
 import HeroCategories from "@/components/homepage/HeroCategories";
 import TrustBadges from "@/components/homepage/TrustBadges";
 import PromoCards, { PromoCard } from "@/components/homepage/PromoCards";
+import CordText from "@/components/ui/cord/CordText";
+import SectionHeading from "@/components/ui/cord/SectionHeading";
 import DynamicHomepageSections from "@/components/homepage/DynamicHomepageSections";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CategoryWithProducts, Category } from "@/types/category.types";
@@ -125,23 +127,41 @@ export default async function Home() {
 
   return (
     <>
-      <Header heroBanners={heroBanners} />
+      <Header
+        heroBanners={heroBanners}
+        titles={heroBanners.map((b, i) => (
+          <CordText
+            key={b.id}
+            as={i === 0 ? "h1" : "h2"}
+            immediate
+            text={b.title_text || "Combo Vibes"}
+            color={b.title_color || "#fff"}
+            className="text-[58px] sm:text-[84px] lg:text-[112px] -ml-[0.07em]"
+          />
+        ))}
+      />
       <HeroCategories categories={heroCategories} />
 
-      <main className="my-[20px] sm:my-[32px]">
+      <main className="mb-10">
         <DynamicHomepageSections categories={homepageCategories} />
 
         <PromoCards cards={promoCards} />
 
         {occasionCategories.length > 0 && (
-          <div className="mb-[50px] sm:mb-20">
-            <OccasionSection categories={occasionCategories} />
-          </div>
+          <OccasionSection
+            categories={occasionCategories}
+            heading={<SectionHeading title="Tailored for your occasions" />}
+          />
         )}
 
         <TrustBadges />
 
-        {reviews.length > 0 && <Reviews data={reviews} titleColor={reviewsTitleColor} />}
+        {reviews.length > 0 && (
+          <Reviews
+            data={reviews}
+            heading={<SectionHeading title="What our customers say" color={reviewsTitleColor} />}
+          />
+        )}
       </main>
     </>
   );

@@ -65,7 +65,7 @@ export function GiftMessageStep({ data, onBack, onNext }: Props) {
         <button
           type="button"
           onClick={() => onNext({ gift_message: giftMessage, special_instructions: specialInstructions })}
-          className="flex-1 bg-[#D81B60] hover:bg-[#C2185B] text-white font-bold py-3 rounded-xl transition-colors text-sm"
+          className="btn-tag flex-1"
         >
           Review Order →
         </button>

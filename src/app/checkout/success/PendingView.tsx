@@ -74,7 +74,7 @@ export default function PendingView({ orderId }: Props) {
             <div className="flex flex-col gap-2 pt-2">
               <button
                 onClick={() => router.refresh()}
-                className="bg-[#D81B60] text-white font-bold px-8 py-3 rounded-xl text-sm hover:bg-[#C2185B] transition-colors"
+                className="btn-tag"
               >
                 Check Again
               </button>

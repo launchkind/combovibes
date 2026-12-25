@@ -32,7 +32,7 @@ export default function GiftFinderBanner() {
           </div>
           <h2
             className="text-4xl md:text-5xl text-white mb-3 leading-none"
-            style={{ fontFamily: "var(--font-dancing-script)" }}
+            style={{ fontFamily: "var(--font-cord)" }}
           >
             Find the Perfect Gift
           </h2>

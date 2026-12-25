@@ -16,7 +16,7 @@ export default function CartPage() {
           <span className="text-gray-500 text-base mb-6">Your cart is empty.</span>
           <Link
             href="/shop"
-            className="bg-[#D81B60] hover:bg-[#C2185B] text-white text-sm font-bold px-8 py-3 rounded-full transition-all"
+            className="btn-tag"
           >
             Shop Now
           </Link>
@@ -30,8 +30,8 @@ export default function CartPage() {
   return (
     <main className="pb-20">
       <div className="max-w-frame mx-auto px-4 xl:px-0">
-        <h2 className="font-bold text-[32px] md:text-[40px] text-black uppercase mb-5 md:mb-6 mt-6">
-          Your Cart
+        <h2 className="font-cord text-[48px] md:text-[60px] leading-none text-[#D81B60] mb-6 md:mb-8 mt-8">
+          Your cart
         </h2>
 
         <div className="flex flex-col lg:flex-row gap-5 items-start">
@@ -116,7 +116,7 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="flex items-center justify-center gap-2 w-full bg-black hover:bg-gray-900 text-white text-sm font-bold py-4 rounded-full transition-all"
+              className="btn-tag w-full"
             >
               Buy Now
             </Link>

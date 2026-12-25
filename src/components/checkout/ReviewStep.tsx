@@ -110,7 +110,7 @@ export function ReviewStep({ data, items, onBack, onPlaceOrder, placing }: Props
           type="button"
           onClick={onPlaceOrder}
           disabled={placing}
-          className="flex-1 bg-[#D81B60] hover:bg-[#C2185B] disabled:opacity-60 text-white font-bold py-3.5 rounded-xl transition-colors text-sm flex items-center justify-center gap-2"
+          className="btn-tag flex-1"
         >
           {placing ? (
             <><Loader2 className="w-4 h-4 animate-spin" /> Processing…</>
@@ -120,6 +120,11 @@ export function ReviewStep({ data, items, onBack, onPlaceOrder, placing }: Props
         </button>
       </div>
 
+      <p className="text-center text-sm text-gray-600">
+        Paid orders can&apos;t be cancelled. By paying you agree to our{" "}
+        <a href="/terms" target="_blank" className="underline text-[#C2185B]">Terms</a> and{" "}
+        <a href="/refund" target="_blank" className="underline text-[#C2185B]">Refund Policy</a>.
+      </p>
       <p className="text-center text-xs text-gray-400">
         Secured by Cashfree · Your payment is 100% safe
       </p>

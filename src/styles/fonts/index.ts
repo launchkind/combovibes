@@ -34,4 +34,12 @@ const satoshi = localFont({
   variable: "--font-satoshi",
 });
 
-export { integralCF, satoshi };
+/* Our own typeface. Source and build script: tools/font */
+const vibesCord = localFont({
+  src: "./VibesCord.woff2",
+  weight: "400",
+  fallback: ["cursive"],
+  variable: "--font-cord",
+});
+
+export { integralCF, satoshi, vibesCord };

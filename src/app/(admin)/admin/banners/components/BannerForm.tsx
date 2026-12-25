@@ -194,7 +194,7 @@ export default function BannerForm({ defaultValues, bannerId }: Props) {
                 <p>• <strong>Subtitle</strong> → description line below the heading</p>
                 <p>• <strong>Italic Tagline</strong> → cursive text below subtitle</p>
                 <p>• <strong>Shop Link</strong> → where the "Shop Now" button goes</p>
-                <p className="text-blue-600">Heading always shows "Combo Vibes" in Dancing Script font.</p>
+                <p className="text-blue-600">Heading always shows "Combo Vibes" in the Vibes Cord font.</p>
               </div>
             )}
 

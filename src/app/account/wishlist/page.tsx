@@ -63,7 +63,7 @@ export default function WishlistPage() {
               <p className="text-sm font-black text-gray-900 mb-2">₹{item.price}</p>
               <button
                 onClick={() => addToCart(item)}
-                className="w-full bg-[#D81B60] hover:bg-[#C2185B] text-white text-[11px] font-bold py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                className="btn-tag btn-tag-sm w-full"
               >
                 <ShoppingCart className="w-3.5 h-3.5" /> Add to Cart
               </button>

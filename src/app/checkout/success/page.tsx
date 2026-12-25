@@ -55,7 +55,7 @@ export default async function CheckoutSuccessPage({
           <p className="text-gray-500 text-sm">Your payment could not be processed. No money has been charged.</p>
           <p className="text-xs text-gray-400">Order ref: {order.order_number}</p>
           <div className="flex flex-col gap-2 pt-2">
-            <Link href="/checkout" className="bg-[#D81B60] text-white font-bold py-3 rounded-xl text-sm hover:bg-[#C2185B] transition-colors">
+            <Link href="/checkout" className="btn-tag">
               Try Again
             </Link>
             <Link href="/shop" className="text-sm text-gray-500 hover:text-gray-700 py-2">
@@ -123,7 +123,7 @@ export default async function CheckoutSuccessPage({
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
             href="/account/orders"
-            className="flex-1 text-center bg-[#D81B60] text-white font-bold py-3 rounded-xl text-sm hover:bg-[#C2185B] transition-colors"
+            className="btn-tag flex-1"
           >
             View My Orders
           </Link>

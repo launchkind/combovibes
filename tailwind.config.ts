@@ -12,6 +12,7 @@ const config: Config = {
       fontFamily: {
         integralCF: ["var(--font-integralCF)"],
         satoshi: ["var(--font-satoshi)"],
+        cord: ["var(--font-cord)", "cursive"],
       },
       screens: {
         xs: "375px",

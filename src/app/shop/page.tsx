@@ -2,12 +2,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { DBProduct, Category } from "@/types/category.types";
 import DBProductCard from "@/components/common/DBProductCard";
 import Link from "next/link";
+import CordText from "@/components/ui/cord/CordText";
 import BreadcrumbShop from "@/components/shop-page/BreadcrumbShop";
 import { FiSliders } from "react-icons/fi";
+import { findProducts } from "@/lib/product-search";
 
 export const dynamic = "force-dynamic";
 
-type SearchParams = { category?: string; sort?: string; page?: string };
+type SearchParams = { q?: string; category?: string; sort?: string; page?: string };
 
 async function fetchCategories(): Promise<Category[]> {
   try {
@@ -68,15 +70,30 @@ async function fetchProducts(categorySlug?: string, sort?: string, page = 1): Pr
   } catch { return { products: [], total: 0 }; }
 }
 
+async function fetchSearch(q: string, sort: string, page: number) {
+  const { results, close } = await findProducts(q);
+  if (sort === "low-price") results.sort((a, b) => a.base_price - b.base_price);
+  else if (sort === "high-price") results.sort((a, b) => b.base_price - a.base_price);
+  else if (sort === "newest") results.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  // Send the cards only what they show, not the full descriptions.
+  const products = results
+    .slice((page - 1) * 12, page * 12)
+    .map(({ description, short_description, product_categories, categories, created_at, ...card }) => card as DBProduct);
+  return { products, total: results.length, close };
+}
+
 export default async function ShopPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const categorySlug = sp.category ?? "";
+  const q = String(sp.q ?? "").trim().slice(0, 80);
+  const categorySlug = q ? "" : sp.category ?? "";
   const sort = sp.sort ?? "";
-  const page = Math.max(1, parseInt(sp.page ?? "1"));
+  const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
 
-  const [categories, { products, total }] = await Promise.all([
+  const [categories, { products, total, close }] = await Promise.all([
     fetchCategories(),
-    fetchProducts(categorySlug || undefined, sort, page),
+    q
+      ? fetchSearch(q, sort, page)
+      : fetchProducts(categorySlug || undefined, sort, page).then((r) => ({ ...r, close: false })),
   ]);
 
   const activeCategory = categories.find((c) => c.slug === categorySlug);
@@ -85,7 +102,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   function buildHref(overrides: Partial<SearchParams>) {
     const params = new URLSearchParams();
-    const merged = { category: categorySlug, sort, page: String(page), ...overrides };
+    const merged = { q, category: categorySlug, sort, page: String(page), ...overrides };
+    if (merged.q) params.set("q", merged.q);
     if (merged.category) params.set("category", merged.category);
     if (merged.sort) params.set("sort", merged.sort);
     if (merged.page && merged.page !== "1") params.set("page", merged.page);
@@ -101,7 +119,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
         <div className="flex md:space-x-5 items-start">
           {/* Sidebar */}
-          <div className="hidden md:block min-w-[240px] max-w-[240px] border border-black/10 rounded-[20px] px-5 py-5 space-y-5 shrink-0">
+          <div className="hidden md:block min-w-[240px] max-w-[240px] bg-white border border-[#D81B60]/10 rounded-[20px] px-5 py-5 space-y-5 shrink-0">
             <div className="flex items-center justify-between">
               <span className="font-bold text-black text-xl">Categories</span>
               <FiSliders className="text-2xl text-black/40" />
@@ -109,14 +127,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             <div className="space-y-1">
               <Link
                 href="/shop"
-                className={`block px-3 py-2 rounded-lg text-sm transition-colors ${!categorySlug ? "bg-[#D81B60] text-white font-bold" : "text-gray-700 hover:bg-pink-50 hover:text-[#D81B60]"}`}
+                className={`block px-3 py-2 rounded-lg text-sm transition-colors ${!categorySlug && !q ? "bg-[#D81B60] text-white font-bold" : "text-gray-700 hover:bg-pink-50 hover:text-[#D81B60]"}`}
               >
                 All Products
               </Link>
               {categories.map((cat) => (
                 <Link
                   key={cat.id}
-                  href={buildHref({ category: cat.slug, page: "1" })}
+                  href={buildHref({ q: "", category: cat.slug, page: "1" })}
                   className={`block px-3 py-2 rounded-lg text-sm transition-colors ${categorySlug === cat.slug ? "bg-[#D81B60] text-white font-bold" : "text-gray-700 hover:bg-pink-50 hover:text-[#D81B60]"}`}
                 >
                   {cat.name}
@@ -130,21 +148,27 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             {/* Header row */}
             <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
               <div>
-                <h1 className="font-bold text-2xl md:text-[28px]">
-                  {activeCategory ? activeCategory.name : "All Products"}
-                </h1>
+                <CordText
+                  as="h1"
+                  immediate
+                  text={q ? "Search Results" : activeCategory ? activeCategory.name : "All Products"}
+                  color="#D81B60"
+                  className="text-[48px] md:text-[60px] -ml-[0.07em]"
+                />
                 <p className="text-sm text-black/50 mt-0.5">
-                  {total > 0 ? `${total} product${total !== 1 ? "s" : ""}` : "No products found"}
+                  {q && total > 0
+                    ? `${close ? "No exact match. Closest gifts" : `${total} result${total !== 1 ? "s" : ""}`} for “${q}”`
+                    : total > 0 ? `${total} product${total !== 1 ? "s" : ""}` : "No products found"}
                 </p>
               </div>
 
               {/* Mobile category pills */}
-              <div className="flex gap-2 overflow-x-auto pb-1 md:hidden">
-                <Link href="/shop" className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${!categorySlug ? "bg-[#D81B60] text-white border-[#D81B60]" : "border-gray-200 text-gray-600"}`}>
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 md:hidden">
+                <Link href="/shop" className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${!categorySlug && !q ? "bg-[#D81B60] text-white border-[#D81B60]" : "border-gray-200 text-gray-600"}`}>
                   All
                 </Link>
-                {categories.slice(0, 6).map((cat) => (
-                  <Link key={cat.id} href={buildHref({ category: cat.slug, page: "1" })}
+                {categories.map((cat) => (
+                  <Link key={cat.id} href={buildHref({ q: "", category: cat.slug, page: "1" })}
                     className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${categorySlug === cat.slug ? "bg-[#D81B60] text-white border-[#D81B60]" : "border-gray-200 text-gray-600"}`}
                   >
                     {cat.name}
@@ -154,10 +178,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
               {/* Sort */}
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-sm text-black/60">Sort by:</span>
+                <span className="text-sm text-black/60 whitespace-nowrap">Sort by:</span>
                 <div className="flex gap-1.5 flex-wrap">
                   {[
-                    { value: "", label: "Popular" },
+                    { value: "", label: q ? "Best match" : "Popular" },
                     { value: "newest", label: "Newest" },
                     { value: "low-price", label: "Price ↑" },
                     { value: "high-price", label: "Price ↓" },
@@ -176,21 +200,23 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
             {/* Product grid */}
             {products.length === 0 ? (
-              <div className="text-center py-20 text-gray-400">
-                <p className="text-lg font-semibold mb-2">No products found</p>
+              <div className="text-center py-20 text-gray-600">
+                <p className="text-lg font-semibold mb-2">{q ? `Nothing found for “${q}”` : "No products found"}</p>
                 <p className="text-sm">
-                  {categorySlug
+                  {q
+                    ? "Try a simpler word, like ring, bouquet or combo."
+                    : categorySlug
                     ? "No products have been assigned to this category yet."
                     : "No active products in the store yet."}
                 </p>
-                {categorySlug && (
+                {(categorySlug || q) && (
                   <Link href="/shop" className="mt-4 inline-block text-[#D81B60] font-bold hover:underline text-sm">
                     View all products →
                   </Link>
                 )}
               </div>
             ) : (
-              <div className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10">
                 {products.map((product) => (
                   <DBProductCard key={product.id} data={product} />
                 ))}

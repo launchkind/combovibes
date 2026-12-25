@@ -26,7 +26,7 @@ export default function NewsletterSection() {
           <p className="text-[#D81B60] text-[10px] font-bold tracking-[0.3em] uppercase mb-2">EXCLUSIVE OFFERS</p>
           <h2
             className="text-4xl md:text-5xl text-gray-900 mb-3 leading-tight"
-            style={{ fontFamily: "var(--font-dancing-script)" }}
+            style={{ fontFamily: "var(--font-cord)" }}
           >
             Join the Vibe
           </h2>

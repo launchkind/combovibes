@@ -39,7 +39,7 @@ export default function HowItWorks() {
             Gifting Made{" "}
             <span
               className="text-[#D81B60]"
-              style={{ fontFamily: "var(--font-dancing-script)", fontSize: "1.15em" }}
+              style={{ fontFamily: "var(--font-cord)", fontSize: "1.15em" }}
             >
               Easy
             </span>

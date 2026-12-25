@@ -1,15 +1,27 @@
 import Link from "next/link";
 import ProductCarousel from "./ProductCarousel";
+import CordDivider from "@/components/ui/cord/CordDivider";
+import SectionHeading from "@/components/ui/cord/SectionHeading";
 import { CategoryWithProducts, DBProduct } from "@/types/category.types";
 
 type Props = { categories: CategoryWithProducts[] };
 
 export default function DynamicHomepageSections({ categories }: Props) {
-  if (categories.length === 0) {
+  const sections = categories
+    .map((cat) => ({
+      cat,
+      products: (cat.product_categories ?? [])
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((pc) => pc.products)
+        .filter((p) => p && p.status === "active") as DBProduct[],
+    }))
+    .filter((s) => s.products.length > 0);
+
+  if (sections.length === 0) {
     return (
       <section className="py-10">
-        <div className="max-w-[1400px] mx-auto px-6 text-center text-gray-400 text-sm">
-          No product sections configured yet. Go to Admin → Categories to set up your homepage sections.
+        <div className="max-w-[1400px] mx-auto px-6 text-center text-cv-gray text-sm">
+          New gifts are on their way. Please check back soon.
         </div>
       </section>
     );
@@ -17,54 +29,22 @@ export default function DynamicHomepageSections({ categories }: Props) {
 
   return (
     <>
-      {categories.map((cat) => {
-        const products: DBProduct[] = (cat.product_categories ?? [])
-          .sort((a, b) => a.sort_order - b.sort_order)
-          .map((pc) => pc.products)
-          .filter((p) => p && p.status === "active");
-
-        if (products.length === 0) return null;
-
-        return (
-          <div key={cat.id}>
-            <section className="py-4 bg-white">
-              <div className="max-w-[1400px] mx-auto px-6">
-                {/* Section header */}
-                <div className="text-center mb-3">
-                  <div className="flex items-center justify-center gap-3">
-                    <div className="h-px flex-1 bg-gray-200" />
-                    <span style={{ color: cat.title_color || "#D81B60" }} className="text-sm shrink-0">♥</span>
-                    <h2
-                      style={{ color: cat.title_color || "#D81B60" }}
-                      className="text-2xl md:text-3xl font-black leading-tight uppercase tracking-wide shrink-0"
-                    >
-                      {cat.name}
-                    </h2>
-                    <span style={{ color: cat.title_color || "#D81B60" }} className="text-sm shrink-0">♥</span>
-                    <div className="h-px flex-1 bg-gray-200" />
-                  </div>
-                  {cat.description && (
-                    <p className="text-xs text-gray-500 mt-1">{cat.description}</p>
-                  )}
-                </div>
-
-                {/* Product carousel */}
-                <ProductCarousel products={products} buttonColor={cat.button_color} />
-
-                {/* View all */}
-                <div className="text-center mt-3">
-                  <Link
-                    href={`/shop?category=${cat.slug}`}
-                    className="inline-block border-2 border-[#D81B60] text-[#D81B60] hover:bg-[#D81B60] hover:text-white font-bold px-7 py-2 rounded-full text-sm transition-all"
-                  >
-                    View All
-                  </Link>
-                </div>
+      {sections.map(({ cat, products }, i) => (
+        <div key={cat.id}>
+          {i > 0 && i % 2 === 0 && <CordDivider />}
+          <section className="py-10 md:py-16">
+            <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
+              <SectionHeading title={cat.name} description={cat.description} color={cat.title_color} />
+              <ProductCarousel products={products} buttonColor={cat.button_color} />
+              <div className="text-center mt-9">
+                <Link href={`/shop?category=${cat.slug}`} className="btn-tag btn-tag-light">
+                  View all
+                </Link>
               </div>
-            </section>
-          </div>
-        );
-      })}
+            </div>
+          </section>
+        </div>
+      ))}
     </>
   );
 }

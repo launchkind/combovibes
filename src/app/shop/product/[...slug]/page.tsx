@@ -1,3 +1,7 @@
+import InView from "@/components/ui/cord/InView";
+import { ChatPicture, GiftPicture, RosettePicture, VanPicture } from "@/components/ui/cord/ThreadPictures";
+import { POLICY } from "@/lib/store-info";
+import SectionHeading from "@/components/ui/cord/SectionHeading";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notFound } from "next/navigation";
 import { DBProduct } from "@/types/category.types";
@@ -125,15 +129,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </h1>
 
             {/* Rating */}
-            <div className="flex items-center gap-2">
-              <Stars rating={product.average_rating} />
-              <span className="text-sm text-gray-500 font-medium">
-                {product.average_rating.toFixed(1)} <span className="text-gray-300">/</span> 5
-              </span>
-              {product.review_count > 0 && (
-                <span className="text-sm text-gray-400">({product.review_count} reviews)</span>
-              )}
-            </div>
+            {product.review_count > 0 && (
+              <div className="flex items-center gap-2">
+                <Stars rating={product.average_rating} />
+                <span className="text-sm text-gray-500 font-medium">
+                  {product.average_rating.toFixed(1)} / 5 ({product.review_count} reviews)
+                </span>
+              </div>
+            )}
 
             {/* Price */}
             <div className="flex items-baseline gap-3">
@@ -166,43 +169,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
 
             {/* Delivery info */}
-            <div className="grid grid-cols-2 gap-3">
+            <InView className="grid grid-cols-1 xs:grid-cols-2 gap-3">
               {[
-                { icon: "🚚", title: "Fast Delivery", desc: "2–5 business days" },
-                { icon: "🎁", title: "Gift Wrapped", desc: "Premium packaging" },
-                { icon: "✅", title: "Authentic", desc: "100% genuine products" },
-                { icon: "💬", title: "WhatsApp Order", desc: "Quick & easy ordering" },
-              ].map(({ icon, title, desc }) => (
-                <div key={title} className="flex items-start gap-2 bg-gray-50 rounded-xl p-3">
-                  <span className="text-lg shrink-0">{icon}</span>
-                  <div>
-                    <p className="text-xs font-bold text-gray-800">{title}</p>
-                    <p className="text-[11px] text-gray-500">{desc}</p>
+                { Picture: VanPicture, title: "Fast Delivery", desc: POLICY.deliveryTime },
+                { Picture: GiftPicture, title: "Gift Wrapped", desc: "Premium packaging" },
+                { Picture: RosettePicture, title: "Authentic", desc: "100% genuine products" },
+                { Picture: ChatPicture, title: "WhatsApp Order", desc: "Quick & easy ordering" },
+              ].map(({ Picture, title, desc }) => (
+                <div key={title} className="thread-pic-host flex items-center gap-3 bg-white rounded-2xl p-3">
+                  <Picture className="w-12 h-12 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-cv-charcoal leading-tight">{title}</p>
+                    <p className="text-xs text-cv-gray mt-0.5">{desc}</p>
                   </div>
                 </div>
               ))}
-            </div>
+            </InView>
           </div>
         </section>
 
         {/* You might also like */}
         {related.length > 0 && (
           <section>
-            <div className="text-center mb-6">
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-gray-400 text-sm">• •</span>
-                <span className="text-[#D81B60] text-lg">❤</span>
-                <h2 className="text-xl md:text-2xl font-black tracking-wide uppercase text-gray-900">
-                  You Might Also Like
-                </h2>
-                <span className="text-[#D81B60] text-lg">❤</span>
-                <span className="text-gray-400 text-sm">• •</span>
-              </div>
-              <Link href="/shop" className="mt-2 inline-block text-[#D81B60] text-sm font-bold hover:underline">
-                View All →
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <SectionHeading title="You might also like" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 sm:gap-x-6 gap-y-10">
               {related.map((p) => <DBProductCard key={p.id} data={p} />)}
             </div>
           </section>

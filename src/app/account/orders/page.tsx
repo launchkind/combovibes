@@ -56,7 +56,7 @@ export default function OrdersPage() {
       <div className="text-center py-20 space-y-4">
         <Package className="w-16 h-16 text-gray-300 mx-auto" />
         <p className="text-gray-500 font-medium">No orders yet</p>
-        <Link href="/shop" className="inline-block bg-[#D81B60] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-[#C2185B] transition-colors">
+        <Link href="/shop" className="btn-tag">
           Start Shopping
         </Link>
       </div>

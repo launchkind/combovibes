@@ -1,48 +1,48 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Category } from "@/types/category.types";
+import InView from "@/components/ui/cord/InView";
 
 type Props = { categories: Category[] };
 
 export default function HeroCategories({ categories }: Props) {
   if (categories.length === 0) return null;
 
-  const visibleCategories = categories.slice(0, 7);
-
   return (
-    <section className="bg-white py-8">
-      <div className="max-w-[1400px] mx-auto px-6">
-        <div className="flex flex-nowrap items-start justify-between gap-2 sm:gap-4">
-          {visibleCategories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/shop?category=${cat.slug}`}
-              className="flex flex-col items-center gap-2 min-w-0 group"
-            >
-              <div
-                className="relative w-[60px] h-[60px] xs:w-[75px] xs:h-[75px] sm:w-[110px] sm:h-[110px] md:w-[140px] md:h-[140px] lg:w-[160px] lg:h-[160px] rounded-full overflow-hidden shadow-sm group-hover:shadow-md transition-shadow"
+    <section className="pt-10 md:pt-14 pb-2" aria-label="Shop by category">
+      <InView className="rise max-w-[1320px] mx-auto px-3 sm:px-8 flex flex-wrap md:flex-nowrap items-start justify-center gap-y-6 py-3">
+        {categories.slice(0, 7).map((cat) => (
+          <Link
+            key={cat.id}
+            href={`/shop?category=${cat.slug}`}
+            className="group flex flex-col items-center gap-2.5 sm:gap-3 w-1/3 md:w-auto md:flex-1 min-w-0 px-1"
+          >
+            <span className="stitch-ring">
+              <span
+                className="relative block w-[clamp(72px,23vw,120px)] md:w-[clamp(72px,10vw,140px)] aspect-square rounded-full overflow-hidden"
                 style={{ background: cat.color || "#fce4ec" }}
               >
                 {cat.image_url ? (
                   <Image
                     src={cat.image_url}
-                    alt={cat.name}
+                    alt=""
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    sizes="140px"
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                 ) : (
-                  <div className="absolute inset-0 flex items-center justify-center text-white text-2xl font-black opacity-60">
+                  <span className="absolute inset-0 flex items-center justify-center text-white text-5xl font-cord">
                     {cat.name.charAt(0)}
-                  </div>
+                  </span>
                 )}
-              </div>
-              <span className="text-xs xs:text-sm sm:text-base font-black text-center text-gray-900 group-hover:text-[#D81B60] transition-colors leading-tight max-w-[80px] sm:max-w-[130px]">
-                {cat.name}
               </span>
-            </Link>
-          ))}
-        </div>
-      </div>
+            </span>
+            <span className="text-sm sm:text-base font-bold text-center text-cv-charcoal group-hover:text-[#D81B60] transition-colors leading-tight max-w-[120px]">
+              {cat.name}
+            </span>
+          </Link>
+        ))}
+      </InView>
     </section>
   );
 }

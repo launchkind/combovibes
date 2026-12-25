@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" fill="none" stroke="#D81B60" stroke-opacity=".11" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="bow" d="M0 0C-7-15-23-19-23-8-23 1-9 1 0 0 9 1 23 1 23-8 23-19 7-15 0 0M0 0C-2 8-6 13-12 18M0 0C2 8 6 13 12 18"/>
+    <path id="heart" d="M5 15C-8 7-15 1-15-6-15-15-3-17 0-7 3-17 15-15 15-6 15 1 8 7-5 15"/>
+    <path id="curl" d="M-26 5C-17-9-9-9-3 0 3 9 11 9 14 1 17-7 7-10 6-2 5 7 18 8 26-3"/>
+    <path id="spark" d="M0-7V7M-7 0H7"/>
+  </defs>
+  <use href="#bow" transform="translate(58 58) rotate(-14)"/>
+  <use href="#heart" transform="translate(222 52) rotate(12)"/>
+  <use href="#curl" transform="translate(140 118) rotate(-18)"/>
+  <use href="#heart" transform="translate(48 176) rotate(-16) scale(.8)"/>
+  <use href="#bow" transform="translate(222 202) rotate(12)"/>
+  <use href="#curl" transform="translate(94 262) rotate(20)"/>
+  <use href="#curl" transform="translate(280 124) rotate(38) scale(.8)"/>
+  <use href="#heart" transform="translate(178 284) rotate(8) scale(.65)"/>
+  <use href="#spark" transform="translate(142 34) rotate(20) scale(.7)"/>
+  <use href="#spark" transform="translate(134 194) rotate(10) scale(.7)"/>
+  <use href="#spark" transform="translate(284 268) rotate(30) scale(.7)"/>
+  <use href="#spark" transform="translate(22 114) scale(.6)"/>
+</svg>

@@ -108,7 +108,7 @@ export default function CheckoutPage() {
           <p className="text-gray-500 text-lg font-medium">Your cart is empty</p>
           <Link
             href="/shop"
-            className="inline-block bg-[#D81B60] text-white px-8 py-3 rounded-full font-bold text-sm hover:bg-[#C2185B] transition-colors"
+            className="btn-tag"
           >
             Shop Now
           </Link>

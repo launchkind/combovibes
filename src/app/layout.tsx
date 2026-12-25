@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
-import { satoshi } from "@/styles/fonts";
-import { Dancing_Script, Great_Vibes } from "next/font/google";
+import { vibesCord } from "@/styles/fonts";
+import { Playpen_Sans } from "next/font/google";
 import TopBanner from "@/components/layout/Banner/TopBanner";
 import TopNavbar from "@/components/layout/Navbar/TopNavbar";
 import Footer from "@/components/layout/Footer";
@@ -10,18 +10,15 @@ import Providers from "./providers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Category } from "@/types/category.types";
 
-const dancingScript = Dancing_Script({
+// Neat handwriting with the same round pen line as our Vibes Cord headings.
+const playpen = Playpen_Sans({
   subsets: ["latin"],
-  variable: "--font-dancing-script",
   display: "swap",
+  fallback: ["ui-rounded", "Segoe UI", "sans-serif"],
 });
 
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-great-vibes",
-  display: "swap",
-});
+// The top bar, menu and footer show live admin settings, so render on every visit.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
@@ -77,15 +74,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Great+Vibes&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className={`${satoshi.className} ${dancingScript.variable} ${greatVibes.variable}`}>
+      <body className={`${playpen.className} ${vibesCord.variable}`}>
         <HolyLoader color="#D81B60" />
         <TopBanner />
         <Providers>
@@ -98,7 +87,7 @@ export default async function RootLayout({
           href="https://wa.me/917810952116"
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
           aria-label="WhatsApp Order"
         >
           <svg viewBox="0 0 24 24" className="w-7 h-7 fill-white">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { satoshi } from "@/styles/fonts";
 
 export const metadata: Metadata = {
   title: { template: "%s | Combovibes Admin", default: "Combovibes Admin" },
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <div className={satoshi.className}>{children}</div>;
 }

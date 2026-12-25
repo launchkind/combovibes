@@ -252,7 +252,7 @@ export function DeliveryDetailsStep({ data, isGuest, savedAddresses, onNext }: P
 
       <button
         type="submit"
-        className="w-full bg-[#D81B60] hover:bg-[#C2185B] text-white font-bold py-3.5 rounded-xl transition-colors text-sm"
+        className="btn-tag w-full"
       >
         Continue to Gift Message →
       </button>

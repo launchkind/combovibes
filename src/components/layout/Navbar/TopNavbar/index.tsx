@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import React, { useState, useEffect } from "react";
-import { Search, Heart, ShoppingCart, Menu, X, ChevronDown } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { ChevronDown } from "lucide-react";
+import { CloseIcon, GiftBagIcon, HeartIcon, MenuIcon, SearchIcon } from "@/components/ui/cord/CordIcons";
 import UserBtn from "./UserBtn";
+import SearchPanel from "./SearchPanel";
 import { useCartStore } from "@/store/cartStore";
 import { useWishlistStore } from "@/store/wishlistStore";
 import { usePathname } from "next/navigation";
@@ -28,10 +30,10 @@ function buildNavLinks(navCategories: Category[]): NavLink[] {
     : [{ label: "All Products", href: "/shop" }];
 
   return [
-    { label: "HOME",          href: "/" },
-    { label: "SHOP",          href: "/shop",         children: shopChildren },
+    { label: "Home",          href: "/" },
+    { label: "Shop",          href: "/shop",         children: shopChildren },
     {
-      label: "COMBO OFFERS",  href: "/shop?type=combo",
+      label: "Combo offers",  href: "/shop?type=combo",
       children: [
         { label: "Birthday Combos",    href: "/shop?occasion=birthday" },
         { label: "Anniversary Combos", href: "/shop?occasion=anniversary" },
@@ -40,9 +42,9 @@ function buildNavLinks(navCategories: Category[]): NavLink[] {
         { label: "View All Combos",    href: "/shop?type=combo" },
       ],
     },
-    { label: "NEW ARRIVALS",  href: "/shop?sort=newest" },
-    { label: "ABOUT US",      href: "/about" },
-    { label: "CONTACT US",    href: "/contact" },
+    { label: "New arrivals",  href: "/shop?sort=newest" },
+    { label: "About us",      href: "/about" },
+    { label: "Contact us",    href: "/contact" },
   ];
 }
 
@@ -50,6 +52,8 @@ type Props = { navCategories?: Category[] };
 
 const TopNavbar = ({ navCategories = [] }: Props) => {
   const [mobileOpen,    setMobileOpen]    = useState(false);
+  const [searchOpen,    setSearchOpen]    = useState(false);
+  const searchBtn = useRef<HTMLButtonElement>(null);
   const [openDropdown,  setOpenDropdown]  = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const [mounted,       setMounted]       = useState(false);
@@ -59,23 +63,29 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
   const navLinks   = buildNavLinks(navCategories);
 
   useEffect(() => { setMounted(true); }, []);
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => { setMobileOpen(false); setSearchOpen(false); }, [pathname]);
 
+  function closeSearch() {
+    setSearchOpen(false);
+    searchBtn.current?.focus();
+  }
+
+  // Filtered links (/shop?type=combo …) share Shop's path, so only Shop itself lights up.
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href.split("?")[0]);
+    href === "/" ? pathname === "/" : !href.includes("?") && pathname.startsWith(href);
 
   return (
-    <nav className="sticky top-0 z-30 bg-white shadow-sm border-b border-gray-100">
+    <nav className="sticky top-0 z-30 bg-[#FFF7F5]/95 backdrop-blur border-b border-[#D81B60]/10">
       <div className="max-w-frame mx-auto px-4 xl:px-0 flex items-center justify-between h-[90px] gap-4">
 
         {/* ── Logo ── */}
-        <Link href="/" className="flex items-center shrink-0 mr-4">
+        <Link href="/" className="flex items-center shrink-0 sm:mr-4">
           <Image
-            src="/icons/logo.PNG"
-            alt="ComboVibes"
-            width={72}
-            height={72}
-            className="h-16 w-16 object-contain"
+            src="/icons/combo-vibes-logo.svg"
+            alt="Combo Vibes"
+            width={1301}
+            height={899}
+            className="h-14 sm:h-[72px] w-auto"
             priority
           />
         </Link>
@@ -91,8 +101,8 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
                 onMouseLeave={() => setOpenDropdown(null)}
               >
                 <button
-                  className={`flex items-center gap-0.5 px-3 py-2 text-[13px] font-bold tracking-wide transition-colors ${
-                    isActive(link.href) ? "text-[#D81B60]" : "text-gray-800 hover:text-[#D81B60]"
+                  className={`flex items-center gap-0.5 nav-link px-3 py-2 text-[15px] font-bold transition-colors ${
+                    isActive(link.href) ? "is-active text-[#D81B60]" : "text-gray-800 hover:text-[#D81B60]"
                   }`}
                 >
                   {link.label}
@@ -118,8 +128,8 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
               <Link
                 key={link.label}
                 href={link.href}
-                className={`px-3 py-2 text-[13px] font-bold tracking-wide transition-colors ${
-                  isActive(link.href) ? "text-[#D81B60]" : "text-gray-800 hover:text-[#D81B60]"
+                className={`nav-link px-3 py-2 text-[15px] font-bold transition-colors ${
+                  isActive(link.href) ? "is-active text-[#D81B60]" : "text-gray-800 hover:text-[#D81B60]"
                 }`}
               >
                 {link.label}
@@ -132,18 +142,26 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
         <div className="flex items-center gap-1 shrink-0">
 
           {/* Search */}
-          <button className="hidden md:flex items-center justify-center w-9 h-9 rounded-full hover:bg-pink-50 transition-colors text-gray-700 hover:text-[#D81B60]">
-            <Search className="w-[18px] h-[18px]" />
+          <button
+            ref={searchBtn}
+            type="button"
+            onClick={() => { setSearchOpen((o) => !o); setMobileOpen(false); }}
+            aria-label={searchOpen ? "Close search" : "Search"}
+            aria-expanded={searchOpen}
+            className="nav-icon flex"
+          >
+            {searchOpen ? <CloseIcon /> : <SearchIcon />}
           </button>
 
           {/* Wishlist */}
           <Link
             href="/account/wishlist"
-            className="hidden sm:relative sm:flex items-center justify-center w-9 h-9 rounded-full hover:bg-pink-50 transition-colors text-gray-700 hover:text-[#D81B60]"
+            aria-label="Wishlist"
+            className="nav-icon hidden sm:flex"
           >
-            <Heart className="w-[18px] h-[18px]" />
+            <HeartIcon />
             {mounted && wishlistCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#D81B60] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+              <span className="nav-count">
                 {wishlistCount > 9 ? "9+" : wishlistCount}
               </span>
             )}
@@ -152,11 +170,12 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
           {/* Cart */}
           <Link
             href="/cart"
-            className="relative flex items-center justify-center w-9 h-9 rounded-full hover:bg-pink-50 transition-colors text-gray-700 hover:text-[#D81B60]"
+            aria-label="Cart"
+            className="nav-icon flex"
           >
-            <ShoppingCart className="w-[18px] h-[18px]" />
-            {mounted && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#D81B60] text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+            <GiftBagIcon />
+            {mounted && totalItems > 0 && (
+              <span className="nav-count">
                 {totalItems > 9 ? "9+" : totalItems}
               </span>
             )}
@@ -170,7 +189,7 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
             href="https://wa.me/917810952116"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden lg:flex items-center gap-2 bg-[#D81B60] hover:bg-[#C2185B] text-white text-[13px] font-bold px-4 py-2.5 rounded-xl transition-colors shrink-0 ml-2"
+            className="btn-tag btn-tag-sm !hidden xl:!inline-flex shrink-0 ml-4"
           >
             {WA_ICON}
             WhatsApp Order
@@ -178,18 +197,20 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
 
           {/* Mobile hamburger */}
           <button
-            className="lg:hidden flex items-center justify-center w-9 h-9 rounded-full hover:bg-pink-50 transition-colors ml-1"
-            onClick={() => setMobileOpen((o) => !o)}
+            className="nav-icon flex lg:hidden"
+            onClick={() => { setMobileOpen((o) => !o); setSearchOpen(false); }}
             aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </div>
 
+      {searchOpen && <SearchPanel categories={navCategories} onClose={closeSearch} />}
+
       {/* ── Mobile drawer ── */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-gray-100 bg-white px-4 py-3 space-y-0.5">
+        <div className="lg:hidden border-t border-[#D81B60]/10 px-4 py-3 space-y-0.5">
           {navLinks.map((link) =>
             link.children ? (
               <div key={link.label}>
@@ -228,7 +249,7 @@ const TopNavbar = ({ navCategories = [] }: Props) => {
             href="https://wa.me/917810952116"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 mt-3 bg-[#D81B60] text-white text-sm font-bold px-4 py-3 rounded-xl"
+            className="btn-tag flex mx-2 mt-5 mb-3"
           >
             {WA_ICON}
             WhatsApp Order

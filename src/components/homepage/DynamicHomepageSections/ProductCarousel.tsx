@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import InView from "@/components/ui/cord/InView";
 import DBProductCard from "@/components/common/DBProductCard";
 import { DBProduct } from "@/types/category.types";
 
@@ -43,7 +44,7 @@ export default function ProductCarousel({ products, buttonColor }: Props) {
         <button
           onClick={() => scroll("left")}
           aria-label="Scroll left"
-          className="hidden sm:flex absolute -left-4 top-[40%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white shadow-md border border-gray-100 items-center justify-center text-gray-600 hover:text-[#D81B60] hover:shadow-lg transition-all"
+          className="round-btn hidden sm:flex absolute -left-5 top-[34%] z-10"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -51,24 +52,25 @@ export default function ProductCarousel({ products, buttonColor }: Props) {
 
       <div
         ref={scrollRef}
-        className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-2"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        className="overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory -mx-3 px-3 scroll-px-3 pt-5 pb-3"
       >
+        <InView className="rise flex gap-4 sm:gap-7">
         {products.map((product) => (
           <div
             key={product.id}
-            className="w-[46%] xs:w-[38%] sm:w-[31%] md:w-[23%] lg:w-[19%] shrink-0 snap-start"
+            className="w-[62%] xs:w-[46%] sm:w-[calc((100%-56px)/3)] lg:w-[calc((100%-84px)/4)] shrink-0 snap-start first:ml-auto last:mr-auto"
           >
             <DBProductCard data={product} buttonColor={buttonColor ?? undefined} />
           </div>
         ))}
+        </InView>
       </div>
 
       {canScrollRight && (
         <button
           onClick={() => scroll("right")}
           aria-label="Scroll right"
-          className="hidden sm:flex absolute -right-4 top-[40%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white shadow-md border border-gray-100 items-center justify-center text-gray-600 hover:text-[#D81B60] hover:shadow-lg transition-all"
+          className="round-btn hidden sm:flex absolute -right-5 top-[34%] z-10"
         >
           <ChevronRight className="w-5 h-5" />
         </button>

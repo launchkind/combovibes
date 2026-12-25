@@ -35,11 +35,11 @@ export default function AddToCartButton({ product }: { product: DBProduct }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-5">
       {/* Quantity selector */}
       <div className="flex items-center gap-4">
         <span className="text-sm font-semibold text-gray-700">Quantity</span>
-        <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
+        <div className="flex items-center bg-white border border-gray-200 rounded-xl overflow-hidden">
           <button
             onClick={() => setQty((q) => Math.max(1, q - 1))}
             className="w-9 h-9 flex items-center justify-center hover:bg-gray-50 transition-colors text-gray-600"
@@ -59,11 +59,8 @@ export default function AddToCartButton({ product }: { product: DBProduct }) {
       {/* Add to cart */}
       <button
         onClick={handleAdd}
-        className={`flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-bold transition-all active:scale-95 ${
-          added
-            ? "bg-green-500 text-white"
-            : "bg-[#D81B60] hover:bg-[#C2185B] text-white"
-        }`}
+        className="btn-tag w-full"
+        style={added ? ({ "--btn": "#2E7D32" } as React.CSSProperties) : undefined}
       >
         <ShoppingCart className="w-4 h-4" />
         {added ? "Added to Cart!" : "Add to Cart"}
@@ -72,7 +69,7 @@ export default function AddToCartButton({ product }: { product: DBProduct }) {
       {/* Buy now */}
       <button
         onClick={handleBuyNow}
-        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-bold border-2 border-[#D81B60] text-[#D81B60] hover:bg-[#D81B60] hover:text-white transition-all active:scale-95"
+        className="btn-tag btn-tag-light w-full"
       >
         <Zap className="w-4 h-4" />
         Buy Now

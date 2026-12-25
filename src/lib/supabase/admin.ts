@@ -10,6 +10,11 @@ export function createAdminClient() {
         autoRefreshToken: false,
         persistSession: false,
       },
+      global: {
+        // Next.js 14 saves fetch results for up to a year by default, which would
+        // serve old prices, stock and payment statuses. Always ask the database.
+        fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      },
     }
   );
 }

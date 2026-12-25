@@ -13,7 +13,7 @@ export default function CheckoutFailedPage() {
         <div className="flex flex-col gap-2 pt-2">
           <Link
             href="/checkout"
-            className="bg-[#D81B60] text-white font-bold py-3 rounded-xl text-sm hover:bg-[#C2185B] transition-colors"
+            className="btn-tag"
           >
             Try Again
           </Link>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { User, LogOut, ShoppingBag, ChevronDown } from "lucide-react";
+import { LogOut, ChevronDown } from "lucide-react";
+import { GiftBagIcon, PersonIcon } from "@/components/ui/cord/CordIcons";
 import { useState, useRef, useEffect } from "react";
 
 export default function UserBtn() {
@@ -24,14 +25,14 @@ export default function UserBtn() {
   // Always render the same thing on server and first client paint
   if (!mounted || isLoading) {
     return (
-      <div className="w-[22px] h-[22px] rounded-full bg-gray-200 animate-pulse" />
+      <div className="w-[30px] h-[30px] m-[5px] rounded-full bg-[#F8D9E3] animate-pulse" />
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <Link href="/login" className="p-1" aria-label="Sign in">
-        <User className="w-[22px] h-[22px] text-black/70 hover:text-black transition-colors" />
+      <Link href="/login" className="nav-icon flex" aria-label="Sign in">
+        <PersonIcon />
       </Link>
     );
   }
@@ -42,13 +43,13 @@ export default function UserBtn() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 p-1 rounded-full hover:bg-gray-100 transition-colors"
+        className="flex items-center gap-1 p-[5px] rounded-full text-[#C2185B] hover:bg-[#FCE4EC] transition-colors"
         aria-label="Account menu"
       >
-        <div className="w-[22px] h-[22px] rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">
+        <div className="nav-avatar">
           {initial}
         </div>
-        <ChevronDown className="w-3 h-3 text-black/40" />
+        <ChevronDown className="w-3 h-3" />
       </button>
 
       {open && (
@@ -61,7 +62,7 @@ export default function UserBtn() {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-black/70 hover:bg-gray-50 hover:text-black transition-colors"
           >
-            <User className="w-4 h-4" />
+            <PersonIcon className="w-5 h-5 text-[#C2185B]" />
             My Account
           </Link>
           <Link
@@ -69,7 +70,7 @@ export default function UserBtn() {
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-black/70 hover:bg-gray-50 hover:text-black transition-colors"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <GiftBagIcon className="w-5 h-5 text-[#C2185B]" />
             My Orders
           </Link>
           <button

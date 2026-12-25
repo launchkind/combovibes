@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -28,9 +28,11 @@ export type HeroBanner = {
 
 type Props = {
   heroBanners?: HeroBanner[];
+  /** Server-rendered cord lettering, one per banner. */
+  titles?: ReactNode[];
 };
 
-export default function Header({ heroBanners = [] }: Props) {
+export default function Header({ heroBanners = [], titles = [] }: Props) {
   const hasCms = heroBanners.length > 0;
   const [current, setCurrent] = useState(0);
   const [fading, setFading] = useState(false);
@@ -55,83 +57,70 @@ export default function Header({ heroBanners = [] }: Props) {
 
   useEffect(() => {
     if (!hasCms || heroBanners.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(next, 5000);
     return () => clearInterval(t);
   }, [hasCms, heroBanners.length, next]);
-
-  const nav = hasCms && heroBanners.length > 1 ? (
-    <>
-      <button
-        onClick={prev}
-        style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", zIndex: 20, width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.9)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
-        aria-label="Previous"
-      >
-        <ChevronLeft size={20} color="#333" />
-      </button>
-      <button
-        onClick={next}
-        style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", zIndex: 20, width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.9)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}
-        aria-label="Next"
-      >
-        <ChevronRight size={20} color="#333" />
-      </button>
-      <div style={{ position: "absolute", bottom: 24, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 8, zIndex: 20 }}>
-        {heroBanners.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            style={{ width: i === current ? 24 : 10, height: 10, borderRadius: 5, background: i === current ? "#D81B60" : "rgba(255,255,255,0.5)", border: "none", cursor: "pointer", transition: "all 0.3s ease", padding: 0 }}
-          />
-        ))}
-      </div>
-    </>
-  ) : null;
 
   /* ── CMS banner carousel ── */
   if (hasCms) {
     const b = heroBanners[current];
     return (
-      <div style={{ position: "relative", overflow: "hidden", minHeight: "520px", background: "linear-gradient(135deg, #FFE0EE 0%, #FFC2D9 50%, #FFD6E7 100%)" }}>
+      <section className="hero" aria-label="Featured">
         <Image
+          key={b.id}
           src={b.image_url}
           alt={b.alt_text || ""}
           fill
-          style={{ objectFit: "cover", opacity: fading ? 0 : 1, transition: "opacity 0.25s ease" }}
+          sizes="100vw"
+          className="hero-photo object-cover"
+          style={{ opacity: fading ? 0 : 1 }}
           priority
         />
-        <div style={{ position: "relative", zIndex: 10, maxWidth: "77.5rem", margin: "0 auto", padding: "80px 24px", minHeight: 520, display: "flex", alignItems: "center" }}>
-          <div style={{ opacity: fading ? 0 : 1, transition: "opacity 0.25s ease", maxWidth: 560 }}>
-            <p style={{ color: b.tagline_color || "rgba(255,255,255,0.85)", fontWeight: 700, fontSize: 12, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 12 }}>
+        <div className="relative z-10 max-w-[1320px] mx-auto px-6 sm:px-14 min-h-[540px] lg:min-h-[640px] flex items-center py-16">
+          <div key={b.id} className="max-w-[680px] transition-opacity duration-200" style={{ opacity: fading ? 0 : 1 }}>
+            <p className="text-sm font-bold mb-3" style={{ color: b.tagline_color || "rgba(255,255,255,0.9)" }}>
               {b.title}
             </p>
-            <h1 style={{ fontFamily: "'Dancing Script', var(--font-dancing-script), cursive", fontSize: "clamp(32px,8vw,96px)", fontWeight: 700, color: b.title_color || "#fff", lineHeight: 1.1, margin: "0 0 12px", overflowWrap: "break-word" }}>
-              {b.title_text || "Combo Vibes"}
-            </h1>
-            <p style={{ color: b.subtitle_color || "rgba(255,255,255,0.85)", fontSize: 16, marginBottom: 8 }}>
+            {titles[current]}
+            <p className="text-base sm:text-lg mt-3" style={{ color: b.subtitle_color || "rgba(255,255,255,0.9)" }}>
               {b.alt_text || "Jewellery | Men & Women Accessories | Gift Combo"}
             </p>
-            <p style={{ fontFamily: "'Dancing Script', var(--font-dancing-script), cursive", color: b.cta_text_color || "#ffc2d4", fontSize: "clamp(24px,3.5vw,34px)", fontStyle: "italic", marginBottom: 32 }}>
+            <p className="font-cord text-[30px] sm:text-[38px] leading-tight mt-1 mb-8" style={{ color: b.cta_text_color || "#ffc2d4" }}>
               {b.cta_text || "For Every Vibe, For Everyone"}
             </p>
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link
-                href={b.link_url || "/shop"}
-                style={{ background: "#D81B60", color: "#fff", fontWeight: 700, padding: "14px 32px", borderRadius: 12, fontSize: 14, textDecoration: "none", border: "2px solid transparent", display: "inline-block", boxShadow: "0 4px 14px rgba(216,27,96,0.4)" }}
-              >
-                Shop Now
-              </Link>
-              <Link
-                href="/shop"
-                style={{ background: "#fff", color: "#000", fontWeight: 700, padding: "14px 32px", borderRadius: 12, fontSize: 14, textDecoration: "none", border: "2px solid rgba(255,255,255,0.8)", display: "inline-block" }}
-              >
-                View Combos ↗
-              </Link>
+            <div className="flex gap-5 flex-wrap">
+              <Link href={b.link_url || "/shop"} className="btn-tag">Shop now</Link>
+              <Link href="/shop" className="btn-tag btn-tag-light">View combos</Link>
             </div>
           </div>
         </div>
-        {nav}
-      </div>
+
+        {heroBanners.length > 1 && (
+          <>
+            <button type="button" onClick={prev} aria-label="Previous banner" className="round-btn hidden sm:flex absolute left-4 top-1/2 -mt-5 z-20">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button type="button" onClick={next} aria-label="Next banner" className="round-btn hidden sm:flex absolute right-4 top-1/2 -mt-5 z-20">
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <div className="absolute bottom-8 inset-x-0 flex justify-center gap-1 z-20">
+              {heroBanners.map((banner, i) => (
+                <button
+                  key={banner.id}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to banner ${i + 1}`}
+                  aria-current={i === current}
+                  className="group p-2"
+                >
+                  <span className={`block h-2.5 rounded-full transition-all duration-300 ${i === current ? "w-7 bg-[#D81B60]" : "w-2.5 bg-white/80 group-hover:bg-white"}`} />
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     );
   }
 
